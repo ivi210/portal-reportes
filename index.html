@@ -38,7 +38,7 @@
 <noscript><p style="color:#fff">ESTA PÁGINA NECESITA JAVASCRIPT.</p></noscript>
 <script>
 (async function () {
-  const P = {"s":"QIu0lOJW5zFj675R9GseDQ==","n":600000,"c":"lLyDgkFsnPqVqJ+49qvBUrqK/FGZ7bGIOmniu/eJhOfzfU//gGEZ67oAYQ==","f":"index.html.enc","a":"index.html"};
+  const P = {"s":"QIu0lOJW5zFj675R9GseDQ==","n":600000,"a":"index.html","u":[{"c":"lLyDgkFsnPqVqJ+49qvBUrqK/FGZ7bGIOmniu/eJhOfzfU//gGEZ67oAYQ==","f":"index.html.enc"},{"c":"czKiDoDRY7vRBI5tsayuaGayrVQ4VSrCV2rlIscm1QEYHJ8P7Kza6YUQsg==","f":"index.html.u2.enc"}]};
   const K = 'acceso-portal:' + P.s;
   const $ = id => document.getElementById(id);
   const te = new TextEncoder();
@@ -46,7 +46,7 @@
   const b64 = a => btoa(String.fromCharCode.apply(null, a));
   const importar = raw => crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']);
   const abrir = (key, blob, aad) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: blob.subarray(0, 12), additionalData: te.encode(aad), tagLength: 128 }, key, blob.subarray(12));
-  async function valida(raw) { try { await abrir(await importar(raw), u8(P.c), 'verificacion'); return true; } catch (e) { return false; } }
+  async function cual(raw) { const key = await importar(raw); for (const e of P.u) { try { await abrir(key, u8(e.c), 'verificacion'); return e; } catch (err) {} } return null; }
   async function derivar(usuario, clave) {
     const texto = (usuario.trim().toLowerCase() + '\n' + clave.trim()).normalize('NFC');
     const mat = await crypto.subtle.importKey('raw', te.encode(texto), 'PBKDF2', false, ['deriveBits']);
@@ -55,9 +55,9 @@
   function leer() { for (const st of ['sessionStorage', 'localStorage']) { try { const v = window[st].getItem(K); if (v) return u8(v); } catch (e) {} } return null; }
   function olvidar() { for (const st of ['sessionStorage', 'localStorage']) { try { window[st].removeItem(K); } catch (e) {} } }
   function recordar(raw, siempre) { try { sessionStorage.setItem(K, b64(raw)); if (siempre) localStorage.setItem(K, b64(raw)); } catch (e) {} }
-  async function mostrar(raw) {
+  async function mostrar(raw, e) {
     $('caja').hidden = true; $('cargando').hidden = false;
-    const r = await fetch(P.f, { cache: 'no-store' });
+    const r = await fetch(e.f, { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const blob = new Uint8Array(await r.arrayBuffer());
     const html = new TextDecoder('utf-8').decode(await abrir(await importar(raw), blob, P.a));
@@ -71,7 +71,8 @@
   if (/[?&]salir\b/.test(location.search)) { olvidar(); pedir('SESIÓN CERRADA.'); }
   else {
     const guardada = leer();
-    if (guardada && await valida(guardada)) { try { await mostrar(guardada); return; } catch (e) { pedir('NO SE PUDO CARGAR LA PÁGINA. VUELVE A INTENTAR.'); } }
+    const suya = guardada ? await cual(guardada) : null;
+    if (suya) { try { await mostrar(guardada, suya); return; } catch (e) { pedir('NO SE PUDO CARGAR LA PÁGINA. VUELVE A INTENTAR.'); } }
     else { if (guardada) olvidar(); pedir(''); }
   }
   $('f').addEventListener('submit', async ev => {
@@ -80,9 +81,10 @@
     let mostrado = false;
     try {
       const raw = await derivar($('u').value, $('p').value);
-      if (!(await valida(raw))) { $('aviso').textContent = 'USUARIO O CLAVE INCORRECTOS.'; $('p').select(); return; }
+      const suya = await cual(raw);
+      if (!suya) { $('aviso').textContent = 'USUARIO O CLAVE INCORRECTOS.'; $('p').select(); return; }
       recordar(raw, $('r').checked);
-      await mostrar(raw); mostrado = true;
+      await mostrar(raw, suya); mostrado = true;
     } catch (e) { pedir('NO SE PUDO CARGAR LA PÁGINA. VUELVE A INTENTAR.'); }
     finally { if (!mostrado) { const b = $('b'); if (b) b.disabled = false; } }
   });
