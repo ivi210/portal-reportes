@@ -38,7 +38,7 @@
 <noscript><p style="color:#fff">ESTA PÁGINA NECESITA JAVASCRIPT.</p></noscript>
 <script>
 (async function () {
-  const P = {"s":"QIu0lOJW5zFj675R9GseDQ==","n":600000,"a":"reports/fletes/fletes-report.html","u":[{"c":"lLyDgkFsnPqVqJ+49qvBUrqK/FGZ7bGIOmniu/eJhOfzfU//gGEZ67oAYQ==","f":"fletes-report.html.enc"},{"c":"NsUA/w/zVeR+oncWpVubGDzLbROsi62X/ZVKrGdq1mdAZCIf5l3tOjWkgA==","f":"fletes-report.html.u2.enc"}]};
+  const P = {"s":"QIu0lOJW5zFj675R9GseDQ==","n":600000,"a":"reports/fletes/fletes-report.html","u":[{"c":"lLyDgkFsnPqVqJ+49qvBUrqK/FGZ7bGIOmniu/eJhOfzfU//gGEZ67oAYQ==","f":"fletes-report.html.enc"},{"c":"1imUdeezOSeXx3mC4h7wP1BlUsypOaGWJw6rJenN74sLhinq6jcP9i8cCw==","f":"fletes-report.html.u2.enc"}]};
   const K = 'acceso-portal:' + P.s;
   const $ = id => document.getElementById(id);
   const te = new TextEncoder();
@@ -68,7 +68,7 @@
     if (!$('u').value) $('u').focus(); else $('p').focus();
   }
   if (!window.crypto || !crypto.subtle) { pedir('ESTE NAVEGADOR NO PERMITE ABRIR EL SITIO. USA CHROME, EDGE O SAFARI ACTUALIZADO.'); return; }
-  if (/[?&]salir\b/.test(location.search)) { olvidar(); pedir('SESIÓN CERRADA.'); }
+  if (/[?&]salir\b/.test(location.search)) { olvidar(); history.replaceState(null, '', location.pathname); pedir('SESIÓN CERRADA.'); }
   else {
     const guardada = leer();
     const suya = guardada ? await cual(guardada) : null;
